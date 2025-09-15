@@ -15,7 +15,7 @@ interface Api {
     suspend fun getFood(): List<String>
 
 
-    @POST("/auth/singup")
+    @POST("/auth/signup")
     suspend fun singup(@Body request: SignUpRequest): Response<AuthResponse>
 
     @POST("/auth/login")

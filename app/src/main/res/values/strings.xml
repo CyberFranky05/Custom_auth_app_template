@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">Server_AuthTemplate</string>
+    <string name="ok">OK</string>
+
+    <string name="facebook_app_id">1428555481735778</string>
+    <string name="fb_login_protocol_scheme">fb1234</string>
+    <string name="facebook_client_token">bd9d08c8700d48292b3fe207801437a3</string>
+
+
 </resources>
