@@ -5,14 +5,13 @@ import androidx.activity.ComponentActivity
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.facebook.CallbackManager
 import com.facebook.FacebookCallback
 import com.facebook.FacebookException
 import com.facebook.login.LoginManager
 import com.facebook.login.LoginResult
 import com.mrelectron.server_authtemplate.data.Api
-import com.mrelectron.server_authtemplate.data.auth.GoogleAuthProvider
+import com.mrelectron.server_authtemplate.data.auth.GoogleAuthUiProvider
 import com.mrelectron.server_authtemplate.data.model.OauthRequest
 import com.mrelectron.server_authtemplate.data.remote.ApiResponse
 import com.mrelectron.server_authtemplate.data.remote.safeApiCall
@@ -22,7 +21,7 @@ abstract class BaseViewModel(open val api: Api) : ViewModel() {
     var error : String  = ""
     var errorDescription  = ""
 
-    private val googleAuthProvider = GoogleAuthProvider()
+    private val googleAuthProvider = GoogleAuthUiProvider()
 
     private lateinit var  callbackMessage: CallbackManager
 
@@ -45,22 +44,14 @@ abstract class BaseViewModel(open val api: Api) : ViewModel() {
         viewModelScope.launch {
             loading()
             try {
-                val googleAccount = googleAuthProvider.singIn(
-                    context,
-                    CredentialManager.create(context)
+                val response = googleAuthProvider.signIn(
+                    context, CredentialManager.create(context)
                 )
-
-                val idToken = googleAccount.token
-                if (!idToken.isNullOrEmpty()) {
-                    fetchApiToken(idToken, "google") {
-                        onGoogleError(it)
-                    }
-                } else {
-                    onGoogleError("Google login failed: Empty token")
+                fetchApiToken(response.token, "google") {
+                    onGoogleError(it)
                 }
-
             } catch (e: Throwable) {
-                onGoogleError("Google login error: ${e.message}")
+                onGoogleError(e.message.toString())
             }
         }
     }

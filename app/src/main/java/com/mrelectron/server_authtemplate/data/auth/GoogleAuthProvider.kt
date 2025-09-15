@@ -1,6 +1,7 @@
 package com.mrelectron.server_authtemplate.data.auth
 
 import android.content.Context
+import android.util.Log
 import androidx.credentials.Credential
 import com.mrelectron.server_authtemplate.data.model.GoogleAccount
 import androidx.credentials.CredentialManager
@@ -10,25 +11,23 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.mrelectron.server_authtemplate.GoogleServerClient
 
-class GoogleAuthProvider {
-    suspend fun singIn(
-        activityContext : Context,
-        credentialMangager : CredentialManager,
-
+class GoogleAuthUiProvider {
+    suspend fun signIn(
+        activityContext: Context,
+        credentialManager: CredentialManager
     ): GoogleAccount {
-        val creds = credentialMangager.getCredential(
+        val creds = credentialManager.getCredential(
             activityContext,
-            getCredentaialRequest()
-        )
-        return handelCredential(creds.credential)
-
+            getCredentialRequest()
+        ).credential
+        return handleCredentials(creds)
     }
 
-    // Handel for errors
-    fun handelCredential(creds : Credential): GoogleAccount{
+    fun handleCredentials(creds: Credential): GoogleAccount {
         when {
             creds is CustomCredential && creds.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL -> {
                 val googleIdTokenCredential = GoogleIdTokenCredential.createFrom(creds.data)
+                Log.d("GoogleAuthUiProvider", "GoogleIdTokenCredential: $googleIdTokenCredential")
                 return GoogleAccount(
                     token = googleIdTokenCredential.idToken,
                     displayName = googleIdTokenCredential.displayName ?: "",
@@ -42,12 +41,14 @@ class GoogleAuthProvider {
         }
     }
 
-    private fun getCredentaialRequest(): GetCredentialRequest{
-            return GetCredentialRequest.Builder()
-                .addCredentialOption(
-                    GetSignInWithGoogleOption.Builder(
-                        GoogleServerClient // Make sure replace with your client id
-                    ).build()
+    private fun getCredentialRequest(): GetCredentialRequest {
+        return GetCredentialRequest.Builder()
+            .addCredentialOption(
+                GetSignInWithGoogleOption.Builder(
+                    GoogleServerClient
                 ).build()
+            )
+            .build()
     }
+
 }
